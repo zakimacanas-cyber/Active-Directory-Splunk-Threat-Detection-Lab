@@ -64,20 +64,19 @@ index=endpoint (NewLocalUser OR (Bypass AND NoProfile))
 
 ### Common False Positives & Benign Explanations
 - **IT provisioning & imaging scripts:** Authorized local account creation performed during initial workstation setup or onboarding by approved deployment tools.
-- **Signed administrative scripts & RMM tools:** Legitimate management agents, software installers, or scheduled maintenance tasks invoking PowerShell with `-NoProfile` or `-ExecutionPolicy Bypass`.
+- **Signed administrative scripts:** Legitimate management agents, software installers, or scheduled maintenance tasks invoking PowerShell with `-NoProfile` or `-ExecutionPolicy Bypass`.
 - **Authorized red-team / purple-team exercises:** Scheduled adversary emulation runs executed by security engineers on designated lab or test hosts.
 
 ### Analyst Triage Checklist
-1. Verify whether the newly created local account (`NewLocalUser`) corresponds to an approved change ticket or IT provisioning task.
+1. Verify whether the newly created local account `NewLocalUser` corresponds to an approved change ticket or IT provisioning task.
 2. Inspect the full PowerShell command line and parent process context to determine what script or payload was executed.
-3. Check the user context and source host (`ComputerName` / `host`) to confirm whether an administrator or compromised user initiated the activity.
-4. Account for SIEM ingestion delay when validating recent alerts, and confirm whether local audit policies (e.g., Audit User Account Management, PowerShell Script Block Logging, or Sysmon) are enabled if expected events are missing.
+3. Check the user context and source host `ComputerName` / `host` to confirm whether an administrator or compromised user initiated the activity.
 
 ---
 
 ## 4. Containment & Detection Recommendations
 
-- **Immediate Containment:** Remove the unauthorized local test account (`net user "NewLocalUser" /delete` or run Atomic Red Team cleanup via `Invoke-AtomicTest T1136.001 -Cleanup`), isolate the host if malicious follow-on activity is confirmed, and remove temporary Defender exclusions after lab testing.
+- **Immediate Containment:** Remove the unauthorized local test account `net user "NewLocalUser" /delete` or run Atomic Red Team cleanup via `Invoke-AtomicTest T1136.001 -Cleanup`, isolate the host if malicious follow-on activity is confirmed, and remove temporary Defender exclusions after lab testing.
 - **Detection Engineering:**
   - Alert on any local user account creation event on domain-joined workstations where local accounts should rarely be created.
   - Build a detection rule flagging PowerShell executions using `-ExecutionPolicy Bypass` paired with `-NoProfile` or obfuscated arguments.
